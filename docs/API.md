@@ -1,10 +1,18 @@
 # LiveWire API reference
 
-Endpoint details grow as each phase lands. This document starts with the **signal contract** that every indicator must send.
+Endpoint details grow as each phase lands.
+
+## Authentication (indicator endpoints)
+
+```http
+X-Api-Key: <shared secret>
+```
+
+Compared in constant time to `LiveWire:ApiKey` (user-secrets / environment). Missing or wrong → **401** problem details.
 
 ## Signal payload (`POST /api/v1/signals`)
 
-Every indicator sends exactly this JSON. Property names are **camelCase**.
+Every indicator sends exactly this JSON. Property names are **camelCase**. Content-Type may be anything; the body must still be JSON.
 
 ```json
 {
@@ -29,43 +37,42 @@ Every indicator sends exactly this JSON. Property names are **camelCase**.
 | `symbol` | The platform's own instrument name, 1 to 64 characters |
 | `timeframe` | Normalised by `TimeframeFormat`: number + unit. Units: `s` `m` `h` `D` `W` `t` (ticks) `v` (volume) `r` (range). Examples: `1m`, `15m`, `500t` |
 | `direction` | `bullish` (20 crosses above 50) or `bearish` (20 crosses below 50) |
-| `price` | Close of the bar on which the cross was confirmed |
-| `ema20`, `ema50` | Values on that same closed bar |
-| `barTimeUtc` | The platform's native timestamp of that closed bar, converted to UTC, ISO 8601 with `Z`. Platforms differ on whether a bar's timestamp is its open or close; that is fine because the dedupe key includes the platform. Document which each one uses when the indicator is built. |
+| `price` | Close of the bar on which the cross was confirmed (finite, &gt; 0) |
+| `ema20`, `ema50` | Values on that same closed bar (finite) |
+| `barTimeUtc` | Closed-bar timestamp as UTC ISO 8601 with `Z`. Must not be more than 5 minutes in the future |
 | `sentAtUtc` | When the indicator sent the request |
 | `indicatorVersion` | Semver string of the indicator build |
 
-### Authentication
-
-Indicator endpoints require header:
-
-```http
-X-Api-Key: <shared secret>
-```
-
 ### Dedupe key (server-computed)
-
-Never trusted from the client. Computed as:
 
 ```text
 lower(platform) | symbol | timeframe | barTimeUtc (to the second) | direction
 ```
 
-Unique index in the database. A second `POST` with the same key changes nothing and triggers no Discord message.
+Unique index in SQLite. A second `POST` with the same key changes nothing and will not notify Discord.
 
-### Expected responses (Phase 2+)
+### Responses
 
-| Status | Meaning |
-|--------|---------|
-| `201` | New signal stored |
-| `200` | Duplicate; body `{"duplicate":true}` |
-| `400` | Validation failure (problem details) |
-| `401` | Wrong or missing API key |
+| Status | Body | Meaning |
+|--------|------|---------|
+| `201` | `{ "id", "dedupeKey", "discordStatus" }` | New signal stored. `discordStatus` is `Pending` or `SkippedStale` |
+| `200` | `{ "duplicate": true }` | Same dedupe key already stored |
+| `400` | Problem details / validation problem | Invalid payload |
+| `401` | Problem details | Wrong or missing API key |
+
+### Example (curl)
+
+```bash
+export LIVEWIRE_API_KEY=dev-test-key
+./scripts/send-test-signal.sh
+# second call → HTTP 200 {"duplicate":true}
+```
+
+### Staleness
+
+If `barTimeUtc` is older than `LiveWire:StaleSignalMinutes` (default 10), the signal is stored with `discordStatus: "SkippedStale"` and Phase 3 will not post Discord for it.
 
 ## Other endpoints
 
-Documented as they are implemented:
-
-- Phase 2: `POST /api/v1/signals`
-- Phase 3: Discord admin endpoints
+- Phase 3: Discord webhook admin + background send / resync
 - Phase 4: dashboard, admin config, SignalR hub `/hubs/signals`

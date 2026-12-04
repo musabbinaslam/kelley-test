@@ -10,8 +10,12 @@ Packages are listed here as they are introduced. Allowed without discussion: EF 
 |---------|-----|
 | xUnit (+ Microsoft.NET.Test.Sdk, runners) | Spec-required unit / integration tests |
 | Microsoft.AspNetCore.Mvc.Testing | `WebApplicationFactory` for LiveWire.Web.Tests (pinned to 10.0.x for net10.0) |
+| Microsoft.EntityFrameworkCore.Sqlite | Spec-required SQLite store for signals / config |
+| Microsoft.EntityFrameworkCore.Design | EF migrations tooling only (`PrivateAssets=all`) |
 
 `LiveWire.Core` has **no** NuGet packages (NinjaTrader source-compile constraint).
+
+Note: restore may warn about transitive `SQLitePCLRaw.lib.e_sqlite3` / Design-only PKCS packages (NU190x). Tracked as upstream EF Core transitive advisories; no extra packages added to “fix” them.
 
 ---
 
@@ -68,3 +72,22 @@ Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
 - **Invalid config fields rejected individually** — a bad hex must not wipe a good thickness; previous value kept.
 
 **Tests:** 44 xUnit cases covering cross up/down, touch, equals, flat, warm-up; JSON escaping / invariant numbers / malformed input; sender headers + retry; poller cache / last-good / validation.
+
+---
+
+## Phase 2 — Backend ingest
+
+**What**
+
+- EF Core SQLite model: `Signal` (unique `DedupeKey`), `IndicatorStatus`, `ConfigEntry` (seeded defaults), `DiscordSecret` (placeholder for Phase 3).
+- `POST /api/v1/signals` with constant-time `X-Api-Key`, camelCase JSON body (Content-Type ignored), validation, insert-or-duplicate, staleness → `DiscordStatus` Pending vs SkippedStale.
+- `scripts/send-test-signal.sh` + `.ps1` for manual verify.
+- Integration tests via `WebApplicationFactory` + per-test temp SQLite file.
+
+**Why these choices (speak-from notes)**
+
+- **Unique index is the dedupe** — never check-then-insert. Two concurrent POSTs with the same key: one wins, the other hits SQLite constraint 19 / extended 2067 and returns `200 {"duplicate":true}`. That is how the design stays race-safe.
+- **Dedupe key is server-only** — `lower(platform)|symbol|timeframe|barTimeUtc(to the second)|direction`. Clients cannot forge uniqueness.
+- **Staleness guard** — if `barTimeUtc` is older than `StaleSignalMinutes` (default 10), the row is still stored (history / audit) but Discord is marked `SkippedStale` so a bad historical replay cannot spam the channel. Phase 3 will only enqueue jobs for `Pending`.
+- **Lenient Content-Type** — Sierra Chart may POST without `application/json`; we deserialize the body anyway.
+- **Relative SQLite path → content root** — `Data/livewire.db` is resolved against the web project folder, not process cwd, so `dotnet run` and tests behave the same.

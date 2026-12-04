@@ -4,7 +4,7 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
 
 ## Status
 
-**Phase 1 shared core complete.** Full setup guide lands in Phase 9.
+**Phase 2 ingest complete.** Full setup guide lands in Phase 9.
 
 | Phase | Scope | Machine |
 |-------|--------|---------|
@@ -21,20 +21,19 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
   export PATH="$HOME/.dotnet:$PATH"
   ```
 
-## Quick verify (Phase 0)
+## Quick verify (Phase 2)
 
 ```bash
-dotnet --list-sdks    # expect 10.0.x
-dotnet build LiveWire.sln
+dotnet user-secrets set "LiveWire:ApiKey" "dev-test-key" --project server/LiveWire.Web
+dotnet run --project server/LiveWire.Web
+# other terminal:
+export LIVEWIRE_API_KEY=dev-test-key
+./scripts/send-test-signal.sh   # expect HTTP 201
+./scripts/send-test-signal.sh   # expect HTTP 200 {"duplicate":true}
 dotnet test LiveWire.sln
 ```
 
-Or:
-
-```bash
-./scripts/build-all.sh
-# Windows: .\scripts\build-all.ps1
-```
+Default URL: `http://localhost:5241`. See [docs/API.md](docs/API.md).
 
 ## Docs
 

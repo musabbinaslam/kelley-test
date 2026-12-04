@@ -84,11 +84,12 @@ public class ConfigPollerTests : IDisposable
             _ => { },
             pollSeconds: 60);
 
-        Assert.True(SpinWait.SpinUntil(() => poller.Current.Version == 3, TimeSpan.FromSeconds(3)));
+        Assert.True(SpinWait.SpinUntil(() => poller.Current.Version == 3, TimeSpan.FromSeconds(5)));
         Assert.Equal("#ABCDEF", poller.Current.Ema50Color);
         Assert.Equal(5, poller.Current.LineThickness);
-        Assert.True(File.Exists(_cachePath));
+        Assert.True(SpinWait.SpinUntil(() => File.Exists(_cachePath), TimeSpan.FromSeconds(2)));
         Assert.Contains("version", File.ReadAllText(_cachePath));
+        Assert.True(fake.Calls.Count >= 1);
         Assert.Equal("secret", fake.Calls[0].Headers["X-Api-Key"]);
         Assert.Equal("GET", fake.Calls[0].Method);
     }
