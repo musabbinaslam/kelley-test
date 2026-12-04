@@ -4,6 +4,28 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-05 (Phase 9)
+
+**Completed today**
+
+- Full README setup guide; `docs/schema.sql`; polished DEMO-CHECKLIST; `publish-dist.sh` / `.ps1` filling `dist/`.
+- Documented deferred heartbeat endpoint; confirmed dedupe / bar-close / live-only kept.
+
+**In progress**
+
+- Windows VERIFY for Phases 5–8 (compile indicators, MSI with real binaries, demo recording).
+
+**Blockers**
+
+- Platform installs and Playback/replay still need the Windows PC.
+
+**Next**
+
+- Windows verify checklists in each indicator README + installer README.
+- Record demo per DEMO-CHECKLIST.
+
+---
+
 ## 2026-12-05 (Phase 8)
 
 **Completed today**
@@ -20,12 +42,8 @@ Daily entries for Discord updates. Newest first.
 - Cannot restore/build WiX or run msiexec from this Mac.
 - Payload may contain stub DLLs until Sierra/Quantower builds are passed in.
 
-**Next**
-
-- You: stage real DLLs/zip → build MSI → verify three install cases.
-- Then Phase 9 finish (README, schema.sql, DEMO-CHECKLIST, dist/).
-
 ---
+
 
 ## 2026-12-05 (Phase 7)
 

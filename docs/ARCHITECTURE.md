@@ -238,3 +238,22 @@ Tick charts re-enter often. Manual looping only recomputes from `UpdateStartInde
 | BrowseDlg `SetTargetPath` | Paths update PathEdit |
 | Files-in-use when Sierra is open | MSI prompt |
 | Uninstall | Only LiveWire files removed |
+
+---
+
+## Phase 9 — Finish
+
+**What**
+
+- Full [README.md](../README.md) setup guide (Mac API + Windows indicators/MSI).
+- [docs/schema.sql](schema.sql) — SQLite DDL matching EF `InitialCreate`.
+- [docs/DEMO-CHECKLIST.md](DEMO-CHECKLIST.md) — seven recording scenes + speak-from prompts.
+- [scripts/publish-dist.sh](../scripts/publish-dist.sh) / [.ps1](../scripts/publish-dist.ps1) — test, publish `LiveWire.Web` into `dist/`, copy schema/checklist; Windows `-IncludeInstaller` builds the MSI.
+
+**Deferred (documented in README)**
+
+- Optional indicator **heartbeat** endpoint (`POST /api/v1/status`) — not required for the demo path; status rows still update on accepted signals.
+
+**Kept under pressure**
+
+- Server dedupe unique index, bar-close confirmation in every indicator, live-only HTTP (no send on history / full recalc).
