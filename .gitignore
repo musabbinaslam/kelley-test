@@ -55,3 +55,6 @@ logs/
 publish/
 **/nupkg/
 **/artifacts/
+
+# Generated: run scripts/copy-ninjatrader-core.* before NT import
+indicators/NinjaTrader/LiveWire.Core/

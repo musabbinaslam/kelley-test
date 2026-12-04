@@ -131,3 +131,28 @@ Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
 - **Config change pushes `dashboardConfigChanged`** — admin saves title/colours and every open dashboard updates CSS variables live with no reload and no recompile.
 - **Three separate Save buttons** — matches the brief’s three remote-config surfaces and keeps antiforgery forms simple (no SPA).
 - **NinjaTrader config version** — `ConfigEntry.Version` is what the indicator poller compares; JSON body is validated field-by-field via `NinjaTraderAppearanceConfig`.
+
+---
+
+## Phase 5 — NinjaTrader indicator (UNVERIFIED on Windows)
+
+**What**
+
+- [`indicators/NinjaTrader/LiveWireEmaCross.cs`](indicators/NinjaTrader/LiveWireEmaCross.cs) — EMA 20/50 plots, bar-close arrows, live-only HTTP via `SignalSender`, remote appearance via `ConfigPoller`.
+- [`scripts/copy-ninjatrader-core.ps1`](scripts/copy-ninjatrader-core.ps1) / `.sh` — copies `shared/LiveWire.Core/*.cs` beside the indicator so NinjaTrader compiles sources in-process (no DLL reference).
+
+**VERIFY (docs consulted; confirm on machine)**
+
+| Topic | Source | Conclusion used in code |
+|-------|--------|-------------------------|
+| `Draw.ArrowUp` / `ArrowDown` | NT help `draw_arrowup.htm` | `(this, tag, isAutoScale, barsAgo, y, brush)` |
+| Live vs historical | NT help `state.htm` | Send only when `State == State.Realtime` |
+| Playback | NT Playback + community | Replay drives `State.Realtime` — **confirm on your Playback run** |
+| Time zone | `application_timezoneinfo.htm` | `Core.Globals.GeneralOptions.TimeZoneInfo` → UTC |
+| UI refresh | multi-threading help | `ChartControl.Dispatcher.InvokeAsync` + `ForceRefresh()` |
+| Brushes | working_with_brushes | Custom `SolidColorBrush` must `Freeze()` |
+| HTTP stack | Spec default | `HttpWebRequest` until `System.Net.Http` verified in NT refs |
+
+**Speak-from: remote config**
+
+Poller thread only updates a snapshot. `OnBarUpdate` reads version, applies `Plots` brushes/widths, then `InvokeAsync(ForceRefresh)` so colours change within the poll interval even on a quiet chart.

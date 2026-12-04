@@ -4,36 +4,36 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
-## 2026-12-05 (Phase 4)
+## 2026-12-05 (Phase 5)
 
 **Completed today**
 
-- Public dashboard (`/`) with SignalR live updates + 5s polling fallback; `textContent`-only rendering.
-- Admin Razor UI: login, Website / NinjaTrader / Discord forms, webhook, test embed, resync table.
-- APIs: dashboard, admin config GET/PUT, NinjaTrader config GET; ingest broadcasts hub events.
-- Tests green (44 Core + 21 Web).
+- NinjaTrader indicator source: `LiveWireEmaCross.cs`, Core copy scripts, README with compile/Playback/export steps.
+- VERIFY table filled from public NT help guides (Draw, State, TimeZoneInfo, Dispatcher, Freeze).
 
 **In progress**
 
-- None (Phase 4 complete; waiting for UI verify / continue).
+- Windows compile + Playback verification (manual).
 
 **Blockers**
 
-- None for Phase 4. Platforms still Phase 5+ on Windows.
+- Need your real NinjaTrader install / Custom Indicators path if not `Documents\NinjaTrader 8`.
+- Cannot compile or run Playback from this Mac.
 
 **Next**
 
-- User verifies: signal appears without refresh; admin title/colours update open dashboard live.
-- On “continue”: Phase 5 — NinjaTrader indicator (needs Windows paths).
+- You: run copy script → copy into NT Custom\Indicators → F5 compile → Playback 1m demo.
+- Report compile errors / Playback behaviour.
+- Then Phase 6 Quantower (needs generated `.csproj` from your VS template).
 
 ---
 
-## 2026-12-05 (Phase 3)
+## 2026-12-05 (Phases 3–4)
 
-Discord webhook sender, encrypted secret, resync PATCH, admin JSON login.
+Discord sender; live dashboard + admin UI.
 
 ---
 
 ## 2026-12-04 (Phases 0–2)
 
-Scaffold, LiveWire.Core, SQLite ingest.
+Scaffold, Core, ingest.
