@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UNVERIFIED on Windows until built with WiX SDK and installed on a real machine.
+  Spec: per-user MSI; three features; NTDIR / SIERRADIR / QTDIR overridable on the command line.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="LiveWire EMA Cross"
+    Manufacturer="LiveWire"
+    Version="1.0.0"
+    UpgradeCode="A7C3E91B-4D2F-4B8A-9E1C-6F0D2A5B8C31"
+    Scope="perUser"
+    Language="1033">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of LiveWire EMA Cross is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Public overridable paths. AppSearch fills *_FOUND; SetProperty copies only when unset. -->
+    <Property Id="NTDIR" Secure="yes" />
+    <Property Id="SIERRADIR" Secure="yes" />
+    <Property Id="QTDIR" Secure="yes" />
+
+    <Property Id="INSTALLNT" Secure="yes" />
+    <Property Id="INSTALLQT" Secure="yes" />
+    <Property Id="INSTALLSC" Secure="yes" />
+
+    <Property Id="NTDIR_FOUND">
+      <DirectorySearch Id="SearchNinjaTrader" Path="[PersonalFolder]NinjaTrader 8" Depth="0" />
+    </Property>
+    <Property Id="SIERRADIR_FOUND">
+      <DirectorySearch Id="SearchSierra" Path="C:\SierraChart" Depth="0" />
+    </Property>
+    <!-- VERIFY Quantower install root on your machine if not C:\Quantower. -->
+    <Property Id="QTDIR_FOUND">
+      <DirectorySearch Id="SearchQuantower" Path="C:\Quantower" Depth="0" />
+    </Property>
+
+    <SetProperty Id="NTDIR" Value="[NTDIR_FOUND]" After="AppSearch" Sequence="first" Condition="NOT NTDIR AND NTDIR_FOUND" />
+    <SetProperty Id="SIERRADIR" Value="[SIERRADIR_FOUND]" After="AppSearch" Sequence="first" Condition="NOT SIERRADIR AND SIERRADIR_FOUND" />
+    <SetProperty Id="QTDIR" Value="[QTDIR_FOUND]" After="AppSearch" Sequence="first" Condition="NOT QTDIR AND QTDIR_FOUND" />
+
+    <SetProperty Id="INSTALLNT" Value="1" After="AppSearch" Sequence="first" Condition="NTDIR AND NOT INSTALLNT" />
+    <SetProperty Id="INSTALLSC" Value="1" After="AppSearch" Sequence="first" Condition="SIERRADIR AND NOT INSTALLSC" />
+    <SetProperty Id="INSTALLQT" Value="1" After="AppSearch" Sequence="first" Condition="QTDIR AND NOT INSTALLQT" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="LiveWire\EMACross" />
+    </StandardDirectory>
+
+    <!-- Property-named directories: MSI resolves SIERRADIR / QTDIR to the property values. -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="SIERRADIR">
+        <Directory Id="SIERRADATA" Name="Data" />
+      </Directory>
+      <Directory Id="QTDIR">
+        <!-- VERIFY custom indicator path: Settings\Scripts\Indicators -->
+        <Directory Id="QTSETTINGS" Name="Settings">
+          <Directory Id="QTSCRIPTS" Name="Scripts">
+            <Directory Id="QTINDICATORS" Name="Indicators">
+              <Directory Id="QTINSTALL" Name="LiveWireEmaCross" />
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="FeatCommon" Title="LiveWire files" Description="INSTALL.txt under %LocalAppData%\LiveWire\EMACross" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="GroupCommon" />
+    </Feature>
+
+    <Feature Id="FeatNinjaTrader" Title="NinjaTrader (zip for Import)" Description="NinjaScript export zip for Tools &gt; Import. Does not write into NinjaTrader assemblies." Level="0">
+      <Condition Level="1">INSTALLNT = "1"</Condition>
+      <ComponentGroupRef Id="GroupNinjaTrader" />
+    </Feature>
+
+    <Feature Id="FeatQuantower" Title="Quantower indicator" Description="Indicator build into Quantower Settings\Scripts\Indicators\LiveWireEmaCross" Level="0">
+      <Condition Level="1">INSTALLQT = "1"</Condition>
+      <ComponentGroupRef Id="GroupQuantower" />
+    </Feature>
+
+    <Feature Id="FeatSierra" Title="Sierra Chart study" Description="LiveWireEmaCross_64.dll into Sierra Chart Data" Level="0">
+      <Condition Level="1">INSTALLSC = "1"</Condition>
+      <ComponentGroupRef Id="GroupSierra" />
+    </Feature>
+
+    <ComponentGroup Id="GroupCommon" Directory="INSTALLFOLDER">
+      <Component Id="CmpInstallTxt" Guid="*">
+        <File Id="FileInstallTxt" Source="!(bindpath.Payload)\common\INSTALL.txt" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\LiveWire\EMACross" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="GroupNinjaTrader" Directory="INSTALLFOLDER">
+      <Component Id="CmpNtZip" Guid="*">
+        <File Id="FileNtZip" Source="!(bindpath.Payload)\ninjatrader\LiveWireEmaCross.zip" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\LiveWire\EMACross" Name="NinjaTraderZip" Type="string" Value="[INSTALLFOLDER]LiveWireEmaCross.zip" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="GroupQuantower" Directory="QTINSTALL">
+      <Component Id="CmpQtFiles" Guid="*">
+        <File Id="FileQtDll" Source="!(bindpath.Payload)\quantower\LiveWireEmaCross.dll" KeyPath="yes" />
+        <File Id="FileQtReadme" Source="!(bindpath.Payload)\quantower\README.txt" />
+        <RemoveFolder Id="RemoveQtInstall" Directory="QTINSTALL" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\LiveWire\EMACross" Name="QuantowerDir" Type="string" Value="[QTINSTALL]" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="GroupSierra" Directory="SIERRADATA">
+      <Component Id="CmpSierraDll" Guid="*">
+        <File Id="FileSierraDll" Source="!(bindpath.Payload)\sierra\LiveWireEmaCross_64.dll" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\LiveWire\EMACross" Name="SierraDll" Type="string" Value="[SIERRADATA]LiveWireEmaCross_64.dll" />
+      </Component>
+    </ComponentGroup>
+
+    <UIRef Id="LiveWireUi" />
+  </Package>
+</Wix>

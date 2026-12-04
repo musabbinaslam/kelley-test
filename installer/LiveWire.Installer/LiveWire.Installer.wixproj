@@ -1,0 +1,17 @@
+<!--
+  WiX Toolset SDK-style project (VERIFY version at first Windows build).
+  Licence: WiX is open-source (Microsoft Reciprocal License); NuGet restore has no interactive EULA step.
+  Build on Windows only: .\scripts\build-installer.ps1
+-->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <OutputName>LiveWireEmaCross</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Payload staged by scripts/build-installer.ps1 into payload\ -->
+    <DefineConstants>PayloadDir=$(MSBuildProjectDirectory)\payload</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <BindPath Include="$(MSBuildProjectDirectory)\payload" BindName="Payload" />
+  </ItemGroup>
+</Project>

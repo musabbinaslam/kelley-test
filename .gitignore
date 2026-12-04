@@ -61,3 +61,7 @@ indicators/NinjaTrader/LiveWire.Core/
 
 # Sierra Chart local build output
 indicators/SierraChart/out/
+
+# WiX obj (MSI output goes to dist/ which is already ignored)
+installer/LiveWire.Installer/bin/
+installer/LiveWire.Installer/obj/

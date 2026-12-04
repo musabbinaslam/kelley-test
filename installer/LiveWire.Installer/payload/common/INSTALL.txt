@@ -1,0 +1,49 @@
+LiveWire EMA Cross — installed files and manual steps
+======================================================
+
+This MSI only installs LiveWire files. It never changes platform settings,
+workspaces, or other indicators.
+
+Common folder (always):
+  %LocalAppData%\LiveWire\EMACross\
+    INSTALL.txt          (this file)
+    LiveWireEmaCross.zip (when NinjaTrader feature selected)
+
+NinjaTrader
+-----------
+1. Open NinjaTrader 8.
+2. Tools → Import → NinjaScript Add-On…
+3. Select LiveWireEmaCross.zip from the folder above.
+4. Compile if prompted.
+5. Add indicator "LiveWireEmaCross" to a chart; set API URL and key.
+
+Quantower
+---------
+Files were copied to:
+  <QTDIR>\Settings\Scripts\Indicators\LiveWireEmaCross\
+1. Restart Quantower or refresh custom scripts.
+2. Add "LiveWireEmaCross" to a chart; set API URL and key.
+
+Sierra Chart
+------------
+DLL installed to:
+  <SIERRADIR>\Data\LiveWireEmaCross_64.dll
+1. Analysis → Studies → Add Custom Study → "LiveWire EMA Cross".
+2. Set API URL and key on the study inputs.
+3. If Sierra Chart was open during install, you may have been prompted
+   for Files In Use — close SC or retry so the DLL can be replaced.
+
+Command-line (silent) example
+-----------------------------
+msiexec /i LiveWireEmaCross.msi /qn ^
+  NTDIR="%USERPROFILE%\Documents\NinjaTrader 8" ^
+  SIERRADIR="C:\SierraChart" ^
+  QTDIR="C:\Quantower" ^
+  INSTALLNT=1 INSTALLSC=1 INSTALLQT=1
+
+Uninstall
+---------
+Windows Settings → Apps → LiveWire EMA Cross → Uninstall
+(or msiexec /x LiveWireEmaCross.msi)
+
+Only files this MSI installed are removed.

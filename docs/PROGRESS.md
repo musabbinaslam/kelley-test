@@ -4,6 +4,29 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-05 (Phase 8)
+
+**Completed today**
+
+- WiX per-user MSI authoring: `LiveWire.Installer` (Package + PlatformsDlg UI), payload staging, `scripts/build-installer.ps1`.
+- Features: NT zip (Import-only), Quantower scripts folder, Sierra `Data` DLL; INSTALL.txt + FinishedDlg manual steps.
+
+**In progress**
+
+- Windows: `.\scripts\build-installer.ps1` with real binaries; install / bad-path / uninstall verify.
+
+**Blockers**
+
+- Cannot restore/build WiX or run msiexec from this Mac.
+- Payload may contain stub DLLs until Sierra/Quantower builds are passed in.
+
+**Next**
+
+- You: stage real DLLs/zip → build MSI → verify three install cases.
+- Then Phase 9 finish (README, schema.sql, DEMO-CHECKLIST, dist/).
+
+---
+
 ## 2026-12-05 (Phase 7)
 
 **Completed today**
@@ -20,13 +43,8 @@ Daily entries for Discord updates. Newest first.
 - Need real Sierra Chart / ACS_Source path if not `C:\SierraChart`.
 - Cannot run MSVC ACSIL build from this Mac.
 
-**Next**
-
-- You: `.\indicators\SierraChart\build.ps1` → Add Custom Study → replay verify.
-- Report compile errors / HTTP body behaviour.
-- Then Phase 8 WiX installer.
-
 ---
+
 
 ## 2026-12-05 (Phase 6)
 

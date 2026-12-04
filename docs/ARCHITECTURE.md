@@ -209,3 +209,32 @@ Native C++ cannot reference `LiveWire.Core`; crossover rules and JSON escaping a
 **Speak-from: efficiency**
 
 Tick charts re-enter often. Manual looping only recomputes from `UpdateStartIndex`, so live ticks touch the last one or two bars instead of the whole history.
+
+---
+
+## Phase 8 — Windows installer (UNVERIFIED on Windows)
+
+**What**
+
+- [`installer/LiveWire.Installer/`](installer/LiveWire.Installer/) — WiX **5.0.2** SDK-style `.wixproj`, per-user `Package`, three features (NT zip / Quantower folder / Sierra DLL).
+- [`scripts/build-installer.ps1`](scripts/build-installer.ps1) — stages `payload\`, builds MSI → `dist\LiveWireEmaCross.msi`.
+- Custom `PlatformsDlg`: checkbox + path + Browse per platform; empty selection exits without error.
+
+**Speak-from choices**
+
+- **Per-user + HKCU key paths** — profile installs need registry keypaths and `RemoveFolder` for MSI validation; never elevate.
+- **NinjaTrader = zip only** — Spec forbids writing into NT compiled assemblies; Import stays a manual platform step (called out on FinishedDlg + INSTALL.txt).
+- **Property-driven directories** — `SIERRADIR` / `QTDIR` are both Property and Directory Ids so Browse/msiexec paths redirect components without custom actions.
+- **Command-line wins detection** — AppSearch fills `*_FOUND`; `SetProperty` copies into `NTDIR`/`SIERRADIR`/`QTDIR` only when unset.
+- **Not in `LiveWire.sln`** — WiX restore/build is Windows-only; Mac `dotnet build` of the main solution stays green.
+
+**VERIFY on machine**
+
+| Topic | Confirm |
+|-------|---------|
+| `WixToolset.Sdk/5.0.2` restores | Or pin an older major if required |
+| Quantower drop path `Settings\Scripts\Indicators` | Match your install |
+| Feature `Condition Level` + checkbox properties | Features follow dialog |
+| BrowseDlg `SetTargetPath` | Paths update PathEdit |
+| Files-in-use when Sierra is open | MSI prompt |
+| Uninstall | Only LiveWire files removed |

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Minimal custom UI: PlatformsDlg (paths + checkboxes) → Install → FinishedDlg.
+  Browse uses BrowseDlg + SetTargetPath (VERIFY on WiX 5 Windows build).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <UI Id="LiveWireUi">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="_BrowseProperty" Value="NTDIR" />
+
+      <Dialog Id="PlatformsDlg" Width="370" Height="270" Title="LiveWire EMA Cross — Platforms">
+        <Control Id="Title" Type="Text" X="15" Y="10" Width="340" Height="16" Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Title}Choose platforms and install paths" />
+        <Control Id="Description" Type="Text" X="15" Y="28" Width="340" Height="32" Transparent="yes" NoPrefix="yes"
+                 Text="Auto-detected paths are filled in. Uncheck a platform to skip it. If nothing is checked, setup exits without installing (no error)." />
+
+        <Control Id="NtCheck" Type="CheckBox" X="15" Y="65" Width="250" Height="14" Property="INSTALLNT" CheckBoxValue="1"
+                 Text="NinjaTrader (zip for Import — not written into NT)" />
+        <Control Id="NtPath" Type="PathEdit" X="15" Y="82" Width="250" Height="18" Property="NTDIR" />
+        <Control Id="NtBrowse" Type="PushButton" X="275" Y="81" Width="70" Height="20" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="NTDIR" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+
+        <Control Id="QtCheck" Type="CheckBox" X="15" Y="115" Width="200" Height="14" Property="INSTALLQT" CheckBoxValue="1" Text="Quantower" />
+        <Control Id="QtPath" Type="PathEdit" X="15" Y="132" Width="250" Height="18" Property="QTDIR" />
+        <Control Id="QtBrowse" Type="PushButton" X="275" Y="131" Width="70" Height="20" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="QTDIR" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+
+        <Control Id="ScCheck" Type="CheckBox" X="15" Y="165" Width="200" Height="14" Property="INSTALLSC" CheckBoxValue="1" Text="Sierra Chart" />
+        <Control Id="ScPath" Type="PathEdit" X="15" Y="182" Width="250" Height="18" Property="SIERRADIR" />
+        <Control Id="ScBrowse" Type="PushButton" X="275" Y="181" Width="70" Height="20" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="SIERRADIR" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Disabled="yes" Text="Back" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Install">
+          <Publish Event="EndDialog" Value="Exit" Order="1">NOT INSTALLNT AND NOT INSTALLQT AND NOT INSTALLSC</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="2">INSTALLNT OR INSTALLQT OR INSTALLSC</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="BrowseDlg" Width="370" Height="270" Title="Browse for folder">
+        <Control Id="PathLabel" Type="Text" X="15" Y="20" Width="340" Height="16" Text="Folder:" />
+        <Control Id="PathEdit" Type="PathEdit" X="15" Y="40" Width="340" Height="18" Property="_BrowseProperty" Indirect="yes" />
+        <Control Id="DirectoryList" Type="DirectoryList" X="15" Y="65" Width="340" Height="140" Property="_BrowseProperty" Indirect="yes" Sunken="yes" TabSkip="no" />
+        <Control Id="OK" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="OK">
+          <Publish Event="SetTargetPath" Value="[_BrowseProperty]" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="Reset" Value="0" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="CancelDlg" Width="260" Height="85" Title="Cancel Setup">
+        <Control Id="Text" Type="Text" X="15" Y="15" Width="230" Height="30" Text="Are you sure you want to cancel?" />
+        <Control Id="Yes" Type="PushButton" X="80" Y="55" Width="56" Height="17" Default="yes" Text="Yes">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+        <Control Id="No" Type="PushButton" X="140" Y="55" Width="56" Height="17" Cancel="yes" Text="No">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="ProgressDlg" Width="370" Height="270" Title="LiveWire EMA Cross — Installing" Modeless="yes">
+        <Control Id="Title" Type="Text" X="15" Y="20" Width="340" Height="16" Transparent="yes"
+                 Text="{\WixUI_Font_Title}Installing LiveWire EMA Cross" />
+        <Control Id="Text" Type="Text" X="15" Y="50" Width="340" Height="30" Transparent="yes"
+                 Text="Please wait while files are copied." />
+        <Control Id="ProgressBar" Type="ProgressBar" X="15" Y="100" Width="340" Height="10" ProgressBlocks="yes" Text="Progress done" />
+        <Control Id="ActionText" Type="Text" X="15" Y="120" Width="340" Height="16" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="FinishedDlg" Width="370" Height="270" Title="LiveWire EMA Cross — Finished">
+        <Control Id="Title" Type="Text" X="15" Y="20" Width="340" Height="16" Transparent="yes"
+                 Text="{\WixUI_Font_Title}Installation complete" />
+        <Control Id="Text" Type="Text" X="15" Y="50" Width="340" Height="170" Transparent="yes" NoPrefix="yes"
+                 Text="See INSTALL.txt under %LocalAppData%\LiveWire\EMACross for exact paths.[Return][Return]NinjaTrader: Tools → Import → NinjaScript Add-On → LiveWireEmaCross.zip, then add the indicator to a chart.[Return][Return]Quantower: refresh scripts / restart, add LiveWireEmaCross to a chart.[Return][Return]Sierra Chart: Analysis → Studies → Add Custom Study → LiveWire EMA Cross.[Return][Return]Uninstall removes only LiveWire files (never platform settings or other indicators)." />
+        <Control Id="Finish" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="Finish">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <InstallUISequence>
+        <Show Dialog="PlatformsDlg" Before="ExecuteAction" />
+        <Show Dialog="ProgressDlg" After="InstallValidate" />
+        <Show Dialog="FinishedDlg" OnExit="success" />
+      </InstallUISequence>
+    </UI>
+  </Fragment>
+</Wix>

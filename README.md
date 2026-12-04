@@ -4,7 +4,7 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
 
 ## Status
 
-**Phase 5 NinjaTrader source ready (UNVERIFIED on Windows).** Full setup guide lands in Phase 9.
+**Phases 5–8 indicator/installer source ready (UNVERIFIED on Windows).** Full setup guide lands in Phase 9.
 
 | Phase | Scope | Machine |
 |-------|--------|---------|
