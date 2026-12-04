@@ -1,0 +1,57 @@
+# Build output
+bin/
+obj/
+dist/
+out/
+*.dll
+*.exe
+*.pdb
+*.msi
+*.wixpdb
+*.wixobj
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.DS_Store
+Thumbs.db
+
+# Secrets and local config
+appsettings.Development.json
+appsettings.*.local.json
+**/secrets.json
+.env
+.env.*
+
+# SQLite databases (never commit runtime data)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Logs
+*.log
+logs/
+
+# Publish / installer staging
+publish/
+**/nupkg/
+**/artifacts/
