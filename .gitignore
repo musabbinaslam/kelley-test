@@ -58,3 +58,6 @@ publish/
 
 # Generated: run scripts/copy-ninjatrader-core.* before NT import
 indicators/NinjaTrader/LiveWire.Core/
+
+# Sierra Chart local build output
+indicators/SierraChart/out/

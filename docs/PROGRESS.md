@@ -4,6 +4,30 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-05 (Phase 7)
+
+**Completed today**
+
+- Sierra Chart ACSIL study: `LiveWireEmaCross.cpp`, `build.ps1`, README.
+- VERIFY table from public ACSIL docs (manual loop, EMA, full recalc / download guards, HTTP POST, UTC).
+
+**In progress**
+
+- Windows: compile against real `sierrachart.h`, install DLL, 1m + tick replay verify.
+
+**Blockers**
+
+- Need real Sierra Chart / ACS_Source path if not `C:\SierraChart`.
+- Cannot run MSVC ACSIL build from this Mac.
+
+**Next**
+
+- You: `.\indicators\SierraChart\build.ps1` → Add Custom Study → replay verify.
+- Report compile errors / HTTP body behaviour.
+- Then Phase 8 WiX installer.
+
+---
+
 ## 2026-12-05 (Phase 6)
 
 **Completed today**
@@ -20,13 +44,8 @@ Daily entries for Discord updates. Newest first.
 - Need generated `.csproj` (or filled REPLACE_* paths) and real Quantower install root if not `C:\Quantower`.
 - Cannot build against `TradingPlatform.BusinessLayer.dll` from this Mac.
 
-**Next**
-
-- You: VS Quantower Indicator template → merge ProjectReference → build → 1m chart verify.
-- Report compile errors / live vs reload behaviour.
-- Then Phase 7 Sierra Chart (needs ACSIL paths).
-
 ---
+
 
 ## 2026-12-05 (Phase 5)
 

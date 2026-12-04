@@ -181,3 +181,31 @@ Poller thread only updates a snapshot. `OnBarUpdate` reads version, applies `Plo
 **Speak-from: live-only**
 
 Cross evaluation never runs on `NewTick` (forming bar). HTTP enqueue runs only on `UpdateReason.NewBar`, so chart reload (`HistoricalBar`) draws markers without posting.
+
+---
+
+## Phase 7 — Sierra Chart study (UNVERIFIED on Windows)
+
+**What**
+
+- [`indicators/SierraChart/LiveWireEmaCross.cpp`](indicators/SierraChart/LiveWireEmaCross.cpp) — ACSIL study `scsf_LiveWireEmaCross`, manual loop, EMA 20/50 + arrow subgraphs, async `MakeHTTPPOSTRequest`.
+- [`indicators/SierraChart/build.ps1`](indicators/SierraChart/build.ps1) — MSVC Release x64 → `<SierraDir>\Data\LiveWireEmaCross_64.dll` (default `C:\SierraChart`).
+
+Native C++ cannot reference `LiveWire.Core`; crossover rules and JSON escaping are duplicated to match the wire contract.
+
+**VERIFY (docs consulted; confirm on machine headers)**
+
+| Topic | Source | Conclusion used in code |
+|-------|--------|-------------------------|
+| Manual loop | ACS arrays/looping | `AutoLoop = 0`; `UpdateStartIndex` … `ArraySize - 1` |
+| Closed bar | Spec + GetBarHasClosedStatus docs | Never evaluate `ArraySize - 1`; crosses on `i <= ArraySize - 2` |
+| Live-only send | Spec + IsFullRecalculation / ChartIsDownloadingHistoricalData | Send only when not full recalc, not downloading, `i == ArraySize - 2` |
+| EMA | ACSIL functions | `sc.ExponentialMovAvg(SC_LAST, subgraph, index, length)` |
+| Arrows | sc.Subgraph DrawStyle | `DRAWSTYLE_ARROW_UP` / `_DOWN`, `DrawZeros = false` |
+| UTC | ConvertDateTimeFromChartTimeZone | Chart TZ → `TIMEZONE_UTC` then ISO `Z` |
+| HTTP | MakeHTTPPOSTRequest | JSON body + `Content-Type` + `X-Api-Key` (confirm ingest; WinHTTP fallback if mangled) |
+| Persistence | GetPersistentSCDateTime | Last sent bar UTC for client dedupe |
+
+**Speak-from: efficiency**
+
+Tick charts re-enter often. Manual looping only recomputes from `UpdateStartIndex`, so live ticks touch the last one or two bars instead of the whole history.
