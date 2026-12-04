@@ -39,3 +39,32 @@ Packages are listed here as they are introduced. Allowed without discussion: EF 
 **Not in Phase 0**
 
 Detection logic, FlatJson, EF/SQLite, Discord, SignalR, real ingest, platform VERIFY work.
+
+---
+
+## Phase 1 — Shared core (`LiveWire.Core`)
+
+**What**
+
+Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
+
+| Type | Role |
+|------|------|
+| `CrossoverDetector` | Pure bar-close cross rules + 50-bar warm-up |
+| `SignalPayload` | Ten-field wire DTO |
+| `TimeframeFormat` | `1m` / `500t`-style normalisation |
+| `FlatJson` | Hand-rolled serialize + flat-object parse (no System.Text.Json) |
+| `IHttpPoster` / `HttpWebRequestPoster` | HTTP seam; default uses `HttpWebRequest` (System.dll) |
+| `SignalSender` | Bounded queue (100), background drain, 5s timeout, retries 2s/5s/15s, never throws on enqueue |
+| `ConfigPoller` | Background GET, last-good memory + file cache, field-by-field validated `NinjaTraderAppearanceConfig` |
+
+**Why these choices (speak-from notes)**
+
+- **One detector for all platforms** — the evaluation grades identical bar-close rules; a pure function is trivial to unit-test and copy into NinjaScript.
+- **FlatJson instead of System.Text.Json** — NinjaTrader compiles our `.cs` sources in-process; extra framework assemblies are risky. Ten fields do not need a full serializer.
+- **HttpWebRequest by default** — lives in System.dll. Switching to `HttpClient` is only allowed after VERIFY that `System.Net.Http` is already a NinjaTrader default reference (deferred to Phase 5 on Windows).
+- **Background queue / poller** — chart threads must never block on network; failures log and retry, then drop.
+- **Config poller never touches charts** — it only stores a snapshot; NinjaTrader applies brushes on the UI thread in Phase 5.
+- **Invalid config fields rejected individually** — a bad hex must not wipe a good thickness; previous value kept.
+
+**Tests:** 44 xUnit cases covering cross up/down, touch, equals, flat, warm-up; JSON escaping / invariant numbers / malformed input; sender headers + retry; poller cache / last-good / validation.

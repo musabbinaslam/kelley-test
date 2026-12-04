@@ -4,7 +4,31 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
-## 2026-12-04
+## 2026-12-04 (Phase 1)
+
+**Completed today**
+
+- Phase 1 shared core: `CrossoverDetector`, `SignalPayload`, `TimeframeFormat`, `FlatJson`, `IHttpPoster`/`HttpWebRequestPoster`, `SignalSender`, `ConfigPoller`, `NinjaTraderAppearanceConfig`.
+- Unit tests green (44 in `LiveWire.Core.Tests`).
+- `docs/ARCHITECTURE.md` Phase 1 section written.
+
+**In progress**
+
+- None (Phase 1 complete; waiting for verification / continue).
+
+**Blockers**
+
+- `System.Net.Http` vs `HttpWebRequest` VERIFY deferred until NinjaTrader is on the Windows PC (Phase 5).
+- Platform install paths still deferred to Phase 5.
+
+**Next**
+
+- User verifies: `dotnet test LiveWire.sln`.
+- On “continue”: Phase 2 — backend ingest (EF SQLite, `POST /api/v1/signals`, dedupe, staleness, `send-test-signal` scripts).
+
+---
+
+## 2026-12-04 (Phase 0)
 
 **Completed today**
 
@@ -14,7 +38,7 @@ Daily entries for Discord updates. Newest first.
 
 **In progress**
 
-- None (Phase 0 complete; waiting for verification / continue).
+- None (Phase 0 complete).
 
 **Blockers**
 
@@ -23,5 +47,4 @@ Daily entries for Discord updates. Newest first.
 
 **Next**
 
-- User verifies Phase 0 (`dotnet build` / `dotnet test`).
-- On “continue”: Phase 1 — `LiveWire.Core` (CrossoverDetector, FlatJson, SignalSender, ConfigPoller) + unit tests.
+- Phase 1 — `LiveWire.Core` + unit tests.

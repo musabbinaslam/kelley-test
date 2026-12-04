@@ -4,7 +4,7 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
 
 ## Status
 
-**Phase 0 scaffold complete.** Full setup guide lands in Phase 9.
+**Phase 1 shared core complete.** Full setup guide lands in Phase 9.
 
 | Phase | Scope | Machine |
 |-------|--------|---------|
