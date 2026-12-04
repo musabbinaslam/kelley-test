@@ -1,6 +1,5 @@
 using System.Text.Json;
 using LiveWire.Web.Services;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace LiveWire.Web.Endpoints;
