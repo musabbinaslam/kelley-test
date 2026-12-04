@@ -156,3 +156,28 @@ Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
 **Speak-from: remote config**
 
 Poller thread only updates a snapshot. `OnBarUpdate` reads version, applies `Plots` brushes/widths, then `InvokeAsync(ForceRefresh)` so colours change within the poll interval even on a quiet chart.
+
+---
+
+## Phase 6 — Quantower indicator (UNVERIFIED on Windows)
+
+**What**
+
+- [`indicators/Quantower/LiveWireEmaCross/LiveWireEmaCross.cs`](indicators/Quantower/LiveWireEmaCross/LiveWireEmaCross.cs) — EMA 20/50 lines, `SetMarker` arrows, live-only HTTP via `SignalSender`. **No** remote appearance / `ConfigPoller` (spec).
+- [`LiveWireEmaCross.csproj.template`](indicators/Quantower/LiveWireEmaCross/LiveWireEmaCross.csproj.template) — placeholders only; real `.csproj` must come from the Quantower Algo Indicator template (HintPath / OutputPath / TFM).
+
+**VERIFY (docs consulted; confirm on machine)**
+
+| Topic | Source | Conclusion used in code |
+|-------|--------|-------------------------|
+| `OnUpdate` reasons | Quantower SMA example | `HistoricalBar` = load; `NewTick` = realtime ticks; `NewBar` = new bar start |
+| Bar-close offsets | Inferred from reason semantics | Hist: closed@0; NewBar: closed@1 — **must confirm** |
+| Markers | Using markers help | `LinesSeries[0].SetMarker(offset, IndicatorLineMarker…)` |
+| Built-in EMA | Built-in indicators help | `Core.Indicators.BuiltIn.EMA` + `AddIndicator` |
+| Timeframe | `HistoryAggregationTime.Period` | Map `BasePeriod` + multiplier via `TimeframeFormat` |
+| HTTP | Spec / Core | `HttpWebRequestPoster` + background `SignalSender` |
+| `.csproj` | Spec | Do not invent install paths — merge generated template |
+
+**Speak-from: live-only**
+
+Cross evaluation never runs on `NewTick` (forming bar). HTTP enqueue runs only on `UpdateReason.NewBar`, so chart reload (`HistoricalBar`) draws markers without posting.

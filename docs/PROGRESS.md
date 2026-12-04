@@ -4,6 +4,30 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-05 (Phase 6)
+
+**Completed today**
+
+- Quantower indicator source: `LiveWireEmaCross.cs`, `.csproj.template`, README (no remote config).
+- VERIFY table from public Quantower help/API (OnUpdate reasons, EMA, SetMarker, Period).
+
+**In progress**
+
+- Windows: merge generated Quantower Indicator `.csproj`, build, chart/replay verify.
+
+**Blockers**
+
+- Need generated `.csproj` (or filled REPLACE_* paths) and real Quantower install root if not `C:\Quantower`.
+- Cannot build against `TradingPlatform.BusinessLayer.dll` from this Mac.
+
+**Next**
+
+- You: VS Quantower Indicator template → merge ProjectReference → build → 1m chart verify.
+- Report compile errors / live vs reload behaviour.
+- Then Phase 7 Sierra Chart (needs ACSIL paths).
+
+---
+
 ## 2026-12-05 (Phase 5)
 
 **Completed today**
@@ -20,13 +44,8 @@ Daily entries for Discord updates. Newest first.
 - Need your real NinjaTrader install / Custom Indicators path if not `Documents\NinjaTrader 8`.
 - Cannot compile or run Playback from this Mac.
 
-**Next**
-
-- You: run copy script → copy into NT Custom\Indicators → F5 compile → Playback 1m demo.
-- Report compile errors / Playback behaviour.
-- Then Phase 6 Quantower (needs generated `.csproj` from your VS template).
-
 ---
+
 
 ## 2026-12-05 (Phases 3–4)
 

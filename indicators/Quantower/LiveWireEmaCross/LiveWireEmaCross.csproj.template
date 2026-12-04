@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UNVERIFIED PLACEHOLDER — do not treat paths/TFM as fact.
+
+  Spec: create the project from the Quantower Algo "Indicator" template in VS 2022,
+  then either:
+    A) Copy that generated .csproj next to LiveWireEmaCross.cs as LiveWireEmaCross.csproj
+       and merge in the ProjectReference + notes below, OR
+    B) Fill REPLACE_* below, rename this file to LiveWireEmaCross.csproj, and build.
+
+  Community Quantower projects commonly use net8-windows + AlgoType=Indicator and
+  HintPath to TradingPlatform.BusinessLayer.dll under TradingPlatform\v*\bin\.
+  Confirm against YOUR generated template before relying on these values.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Platforms>AnyCPU</Platforms>
+    <AlgoType>Indicator</AlgoType>
+    <AssemblyName>LiveWireEmaCross</AssemblyName>
+    <RootNamespace>LiveWireEmaCross</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <OutputPath>REPLACE_QT_ROOT\Settings\Scripts\Indicators\LiveWireEmaCross</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <OutputPath>REPLACE_QT_ROOT\Settings\Scripts\Indicators\LiveWireEmaCross</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="TradingPlatform.BusinessLayer">
+      <HintPath>REPLACE_QT_ROOT\TradingPlatform\REPLACE_QT_VERSION\bin\TradingPlatform.BusinessLayer.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Preferred: project reference to shared Core (netstandard2.0, no NuGet). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\LiveWire.Core\LiveWire.Core.csproj" />
+  </ItemGroup>
+</Project>
