@@ -4,7 +4,7 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
 
 ## Status
 
-**Phase 2 ingest complete.** Full setup guide lands in Phase 9.
+**Phase 3 Discord complete.** Full setup guide lands in Phase 9.
 
 | Phase | Scope | Machine |
 |-------|--------|---------|
@@ -21,15 +21,33 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
   export PATH="$HOME/.dotnet:$PATH"
   ```
 
-## Quick verify (Phase 2)
+## Quick verify (Phase 3)
 
 ```bash
+# secrets
+HASH=$(./scripts/hash-admin-password.sh 'your-admin-password')
 dotnet user-secrets set "LiveWire:ApiKey" "dev-test-key" --project server/LiveWire.Web
+dotnet user-secrets set "Admin:Username" "admin" --project server/LiveWire.Web
+dotnet user-secrets set "Admin:PasswordHash" "$HASH" --project server/LiveWire.Web
+
 dotnet run --project server/LiveWire.Web
-# other terminal:
+```
+
+Other terminal — login, set webhook, send a signal (use a **unique** bar time or symbol each run):
+
+```bash
+curl -c /tmp/lw.cookie -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"your-admin-password"}' \
+  http://localhost:5241/api/v1/admin/login
+
+curl -b /tmp/lw.cookie -H 'Content-Type: application/json' \
+  -X PUT -d '{"webhookUrl":"https://discord.com/api/webhooks/YOUR/TOKEN"}' \
+  http://localhost:5241/api/v1/admin/discord/webhook
+
+curl -b /tmp/lw.cookie -X POST http://localhost:5241/api/v1/admin/discord/test
+
 export LIVEWIRE_API_KEY=dev-test-key
-./scripts/send-test-signal.sh   # expect HTTP 201
-./scripts/send-test-signal.sh   # expect HTTP 200 {"duplicate":true}
+./scripts/send-test-signal.sh
 dotnet test LiveWire.sln
 ```
 

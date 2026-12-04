@@ -1,5 +1,6 @@
 using LiveWire.Core;
 using LiveWire.Web.Data;
+using LiveWire.Web.Discord;
 using LiveWire.Web.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -24,17 +25,20 @@ public sealed class SignalIngestService
 
     private readonly LiveWireDbContext _db;
     private readonly LiveWireOptions _options;
+    private readonly DiscordJobQueue _discordQueue;
     private readonly ILogger<SignalIngestService> _logger;
     private readonly TimeProvider _time;
 
     public SignalIngestService(
         LiveWireDbContext db,
         IOptions<LiveWireOptions> options,
+        DiscordJobQueue discordQueue,
         ILogger<SignalIngestService> logger,
         TimeProvider? time = null)
     {
         _db = db;
         _options = options.Value;
+        _discordQueue = discordQueue;
         _logger = logger;
         _time = time ?? TimeProvider.System;
     }
@@ -96,6 +100,12 @@ public sealed class SignalIngestService
         }
 
         await UpsertIndicatorStatusAsync(normalised, now, cancellationToken);
+
+        // Never call Discord inside the request — enqueue and return.
+        if (!stale)
+        {
+            _discordQueue.Enqueue(new DiscordJob(DiscordJobKind.SendSignal, signal.Id));
+        }
 
         _logger.LogInformation(
             "Signal accepted: id={Id} {Platform} {Symbol} {Timeframe} {Direction} stale={Stale}",

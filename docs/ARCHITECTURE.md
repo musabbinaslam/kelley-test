@@ -91,3 +91,24 @@ Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
 - **Staleness guard** — if `barTimeUtc` is older than `StaleSignalMinutes` (default 10), the row is still stored (history / audit) but Discord is marked `SkippedStale` so a bad historical replay cannot spam the channel. Phase 3 will only enqueue jobs for `Pending`.
 - **Lenient Content-Type** — Sierra Chart may POST without `application/json`; we deserialize the body anyway.
 - **Relative SQLite path → content root** — `Data/livewire.db` is resolved against the web project folder, not process cwd, so `dotnet run` and tests behave the same.
+
+---
+
+## Phase 3 — Discord
+
+**What**
+
+- `DiscordWebhookStore` — webhook URL encrypted with ASP.NET Core Data Protection; GET only returns `{ configured: true|false }`.
+- `DiscordEmbedBuilder` — hex colours → Discord integer colours; field visibility from `ConfigEntry` key `discord`.
+- `DiscordJobQueue` (`Channel<T>`) + `DiscordSenderService` background worker: POST `?wait=true`, save `DiscordMessageId`, PATCH on resync, retry backoff + honour 429 `Retry-After`.
+- Ingest enqueues `SendSignal` only for non-stale, non-duplicate creates — never calls Discord inside the HTTP request.
+- Minimal cookie admin auth (`POST /api/v1/admin/login`, 8h cookie, rate-limited) so Discord admin APIs work before the Phase 4 Razor UI.
+- Admin: `PUT/GET …/discord/webhook`, `POST …/discord/test`, `POST …/discord/signals/{id}/resync`.
+- `scripts/hash-admin-password.sh` / `.ps1` for `Admin:PasswordHash`.
+
+**Why (speak-from notes)**
+
+- **Edit in place, never delete+repost** — resync PATCHes `{webhook}/messages/{id}` using the stored message id. That is the “update without creating a duplicate” requirement.
+- **Background Channel** — Discord latency/429s must not block indicator POSTs; the API returns 201 and the worker catches up.
+- **Stale / disabled** — stale bars never enqueue; if embed config `enabled=false`, the worker leaves Pending signals alone (still stored for the dashboard).
+- **Secrets** — webhook ciphertext in SQLite; plaintext only in memory when sending. Admin password is a PasswordHasher hash in user-secrets/env.

@@ -72,7 +72,30 @@ export LIVEWIRE_API_KEY=dev-test-key
 
 If `barTimeUtc` is older than `LiveWire:StaleSignalMinutes` (default 10), the signal is stored with `discordStatus: "SkippedStale"` and Phase 3 will not post Discord for it.
 
+## Admin auth (Phase 3)
+
+```http
+POST /api/v1/admin/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "..." }
+```
+
+Sets an 8-hour cookie. Rate-limited. Generate `Admin:PasswordHash` with `./scripts/hash-admin-password.sh <password>`.
+
+```http
+POST /api/v1/admin/logout
+```
+
+## Discord admin (cookie required)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/v1/admin/discord/webhook` | `{ "configured": true\|false }` — never returns the URL |
+| `PUT` | `/api/v1/admin/discord/webhook` | `{ "webhookUrl": "https://discord.com/api/webhooks/..." }` |
+| `POST` | `/api/v1/admin/discord/test` | Queue a test embed |
+| `POST` | `/api/v1/admin/discord/signals/{id}/resync` | PATCH the existing Discord message in place |
+
 ## Other endpoints
 
-- Phase 3: Discord webhook admin + background send / resync
-- Phase 4: dashboard, admin config, SignalR hub `/hubs/signals`
+- Phase 4: dashboard, admin config UI, SignalR hub `/hubs/signals`
