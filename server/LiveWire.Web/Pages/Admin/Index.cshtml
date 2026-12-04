@@ -1,0 +1,201 @@
+@page
+@model LiveWire.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+    <div>
+        <h1>Admin</h1>
+        <p class="lede">Configure website, NinjaTrader appearance, and Discord embeds.</p>
+    </div>
+    <form method="post" asp-page-handler="Logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="secondary">Sign out</button>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="flash @(Model.FlashError ? "err" : "ok")">@Model.Flash</div>
+}
+
+<section class="panel">
+    <h2>1. Website</h2>
+    <p class="meta">Live updates the open dashboard over SignalR — no reload.</p>
+    <form method="post" asp-page-handler="SaveDashboard">
+        @Html.AntiForgeryToken()
+        <label asp-for="Dashboard.Title">Title</label>
+        <input asp-for="Dashboard.Title" />
+        <div class="row-inline">
+            <div>
+                <label asp-for="Dashboard.BullishColor">Bullish colour</label>
+                <input asp-for="Dashboard.BullishColor" type="color" />
+            </div>
+            <div>
+                <label asp-for="Dashboard.BearishColor">Bearish colour</label>
+                <input asp-for="Dashboard.BearishColor" type="color" />
+            </div>
+        </div>
+        <div class="field-check" style="margin-top:0.75rem">
+            <label><input asp-for="Dashboard.ShowEma" /> Show EMA values</label>
+            <label><input asp-for="Dashboard.ShowHistory" /> Show history table</label>
+        </div>
+        <div style="margin-top:1rem">
+            <button type="submit">Save website</button>
+        </div>
+    </form>
+    <div class="panel" style="margin-top:1rem;background:#10161d">
+        <div class="meta">Preview</div>
+        <div id="preview-title" style="font-size:1.25rem;font-weight:700;margin-top:0.35rem">@Model.Dashboard.Title</div>
+        <div style="margin-top:0.5rem">
+            <span class="pill bullish" id="preview-bull" style="--bullish:@Model.Dashboard.BullishColor">bullish</span>
+            <span class="pill bearish" id="preview-bear" style="--bearish:@Model.Dashboard.BearishColor">bearish</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>2. NinjaTrader indicator</h2>
+    <p class="meta">Polled by the indicator via GET /api/v1/config/ninjatrader.</p>
+    <form method="post" asp-page-handler="SaveNinja">
+        @Html.AntiForgeryToken()
+        <div class="row-inline">
+            <div>
+                <label asp-for="Ninja.Ema20Color">EMA 20</label>
+                <input asp-for="Ninja.Ema20Color" type="color" />
+            </div>
+            <div>
+                <label asp-for="Ninja.Ema50Color">EMA 50</label>
+                <input asp-for="Ninja.Ema50Color" type="color" />
+            </div>
+            <div>
+                <label asp-for="Ninja.BullishArrowColor">Bullish arrow</label>
+                <input asp-for="Ninja.BullishArrowColor" type="color" />
+            </div>
+            <div>
+                <label asp-for="Ninja.BearishArrowColor">Bearish arrow</label>
+                <input asp-for="Ninja.BearishArrowColor" type="color" />
+            </div>
+        </div>
+        <label asp-for="Ninja.LineThickness">Line thickness (1–6)</label>
+        <input asp-for="Ninja.LineThickness" type="number" min="1" max="6" />
+        <label asp-for="Ninja.PollSeconds">Poll seconds</label>
+        <input asp-for="Ninja.PollSeconds" type="number" min="5" max="3600" />
+        <div class="field-check" style="margin-top:0.75rem">
+            <label><input asp-for="Ninja.ShowArrows" /> Show arrows</label>
+        </div>
+        <div style="margin-top:1rem">
+            <button type="submit">Save NinjaTrader</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>3. Discord embed</h2>
+    <form method="post" asp-page-handler="SaveWebhook" style="margin-bottom:1.25rem">
+        @Html.AntiForgeryToken()
+        <label asp-for="WebhookUrl">Webhook URL</label>
+        <input asp-for="WebhookUrl" type="url" placeholder="@(Model.WebhookConfigured ? "(configured — paste to replace)" : "https://discord.com/api/webhooks/...")" />
+        <p class="meta">Status: @(Model.WebhookConfigured ? "configured" : "not configured"). The URL is never shown after save.</p>
+        <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+            <button type="submit">Save webhook</button>
+        </div>
+    </form>
+
+    <form method="post" asp-page-handler="TestDiscord" style="margin-bottom:1.25rem">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="secondary">Send test embed</button>
+    </form>
+
+    <form method="post" asp-page-handler="SaveDiscord">
+        @Html.AntiForgeryToken()
+        <div class="field-check">
+            <label><input asp-for="Discord.Enabled" /> Notifications enabled</label>
+        </div>
+        <label asp-for="Discord.Title">Title</label>
+        <input asp-for="Discord.Title" />
+        <label asp-for="Discord.Description">Description</label>
+        <textarea asp-for="Discord.Description"></textarea>
+        <div class="row-inline">
+            <div>
+                <label asp-for="Discord.BullishColor">Bullish colour</label>
+                <input asp-for="Discord.BullishColor" type="color" />
+            </div>
+            <div>
+                <label asp-for="Discord.BearishColor">Bearish colour</label>
+                <input asp-for="Discord.BearishColor" type="color" />
+            </div>
+        </div>
+        <label asp-for="Discord.FooterText">Footer</label>
+        <input asp-for="Discord.FooterText" />
+        <p class="meta" style="margin-top:0.75rem">Visible fields</p>
+        <div class="field-check">
+            <label><input asp-for="Discord.FieldPlatform" /> Platform</label>
+            <label><input asp-for="Discord.FieldSymbol" /> Symbol</label>
+            <label><input asp-for="Discord.FieldTimeframe" /> Timeframe</label>
+            <label><input asp-for="Discord.FieldPrice" /> Price</label>
+            <label><input asp-for="Discord.FieldEma20" /> EMA 20</label>
+            <label><input asp-for="Discord.FieldEma50" /> EMA 50</label>
+            <label><input asp-for="Discord.FieldTime" /> Time</label>
+        </div>
+        <div style="margin-top:1rem">
+            <button type="submit">Save Discord embed</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Recent signals</h2>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Platform</th>
+                    <th>Symbol</th>
+                    <th>Dir</th>
+                    <th>Discord</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model.RecentSignals)
+            {
+                <tr>
+                    <td>@s.Id</td>
+                    <td>@s.Platform</td>
+                    <td>@s.Symbol</td>
+                    <td>@s.Direction</td>
+                    <td>@s.DiscordStatus</td>
+                    <td>
+                        <form method="post" asp-page-handler="Resync" asp-route-id="@s.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="secondary">Resync Discord</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+(function () {
+  var title = document.getElementById("Dashboard_Title");
+  var bull = document.getElementById("Dashboard_BullishColor");
+  var bear = document.getElementById("Dashboard_BearishColor");
+  var previewTitle = document.getElementById("preview-title");
+  var previewBull = document.getElementById("preview-bull");
+  var previewBear = document.getElementById("preview-bear");
+  function sync() {
+    if (title && previewTitle) previewTitle.textContent = title.value;
+    if (bull && previewBull) previewBull.style.setProperty("--bullish", bull.value);
+    if (bear && previewBear) previewBear.style.setProperty("--bearish", bear.value);
+  }
+  [title, bull, bear].forEach(function (el) { if (el) el.addEventListener("input", sync); });
+})();
+</script>
+}

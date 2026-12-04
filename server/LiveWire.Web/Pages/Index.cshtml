@@ -1,0 +1,49 @@
+@page
+@model LiveWire.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section>
+    <h1 id="dash-title">LiveWire EMA</h1>
+    <p class="lede">
+        <span id="conn-dot" class="status-dot" aria-hidden="true"></span>
+        <span id="conn-label" class="meta">Connecting…</span>
+    </p>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <h2>Indicator status</h2>
+        <div id="status-list" class="meta">Loading…</div>
+    </div>
+    <div class="panel">
+        <h2>Latest crossovers</h2>
+        <div id="latest-list" class="meta">Loading…</div>
+    </div>
+</section>
+
+<section class="panel" id="history-panel">
+    <h2>Recent history</h2>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>Platform</th>
+                    <th>Symbol</th>
+                    <th>TF</th>
+                    <th>Dir</th>
+                    <th>Price</th>
+                    <th>Bar UTC</th>
+                </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    @* SignalR browser client — allowed without discussion in the spec. *@
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/dashboard.js"></script>
+}

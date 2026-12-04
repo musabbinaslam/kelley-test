@@ -1,7 +1,9 @@
 using LiveWire.Core;
 using LiveWire.Web.Data;
 using LiveWire.Web.Discord;
+using LiveWire.Web.Hubs;
 using LiveWire.Web.Models;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -26,6 +28,7 @@ public sealed class SignalIngestService
     private readonly LiveWireDbContext _db;
     private readonly LiveWireOptions _options;
     private readonly DiscordJobQueue _discordQueue;
+    private readonly IHubContext<SignalsHub> _hub;
     private readonly ILogger<SignalIngestService> _logger;
     private readonly TimeProvider _time;
 
@@ -33,12 +36,14 @@ public sealed class SignalIngestService
         LiveWireDbContext db,
         IOptions<LiveWireOptions> options,
         DiscordJobQueue discordQueue,
+        IHubContext<SignalsHub> hub,
         ILogger<SignalIngestService> logger,
         TimeProvider? time = null)
     {
         _db = db;
         _options = options.Value;
         _discordQueue = discordQueue;
+        _hub = hub;
         _logger = logger;
         _time = time ?? TimeProvider.System;
     }
@@ -100,6 +105,24 @@ public sealed class SignalIngestService
         }
 
         await UpsertIndicatorStatusAsync(normalised, now, cancellationToken);
+
+        await _hub.Clients.All.SendAsync(
+            "signalReceived",
+            DashboardService.MapSignal(signal),
+            cancellationToken);
+
+        await _hub.Clients.All.SendAsync(
+            "statusUpdated",
+            new
+            {
+                platform = normalised.Platform,
+                symbol = normalised.Symbol,
+                timeframe = normalised.Timeframe,
+                ema20 = normalised.Ema20,
+                ema50 = normalised.Ema50,
+                updatedAtUtc = now
+            },
+            cancellationToken);
 
         // Never call Discord inside the request — enqueue and return.
         if (!stale)

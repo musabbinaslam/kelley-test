@@ -4,7 +4,7 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
 
 ## Status
 
-**Phase 3 Discord complete.** Full setup guide lands in Phase 9.
+**Phase 4 dashboard + admin complete.** Full setup guide lands in Phase 9.
 
 | Phase | Scope | Machine |
 |-------|--------|---------|
@@ -21,37 +21,22 @@ Proof-of-concept trading ecosystem: three chart platforms detect a 20/50 EMA cro
   export PATH="$HOME/.dotnet:$PATH"
   ```
 
-## Quick verify (Phase 3)
+## Quick verify (Phase 4)
 
 ```bash
-# secrets
 HASH=$(./scripts/hash-admin-password.sh 'your-admin-password')
 dotnet user-secrets set "LiveWire:ApiKey" "dev-test-key" --project server/LiveWire.Web
 dotnet user-secrets set "Admin:Username" "admin" --project server/LiveWire.Web
 dotnet user-secrets set "Admin:PasswordHash" "$HASH" --project server/LiveWire.Web
-
 dotnet run --project server/LiveWire.Web
 ```
 
-Other terminal — login, set webhook, send a signal (use a **unique** bar time or symbol each run):
+1. Open http://localhost:5241/ — leave it open.
+2. `export LIVEWIRE_API_KEY=dev-test-key && ./scripts/send-test-signal.sh` — signal appears **without refresh**.
+3. Open http://localhost:5241/admin — sign in, change Website title/colours, Save — open dashboard updates live.
+4. `dotnet test LiveWire.sln`
 
-```bash
-curl -c /tmp/lw.cookie -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"your-admin-password"}' \
-  http://localhost:5241/api/v1/admin/login
-
-curl -b /tmp/lw.cookie -H 'Content-Type: application/json' \
-  -X PUT -d '{"webhookUrl":"https://discord.com/api/webhooks/YOUR/TOKEN"}' \
-  http://localhost:5241/api/v1/admin/discord/webhook
-
-curl -b /tmp/lw.cookie -X POST http://localhost:5241/api/v1/admin/discord/test
-
-export LIVEWIRE_API_KEY=dev-test-key
-./scripts/send-test-signal.sh
-dotnet test LiveWire.sln
-```
-
-Default URL: `http://localhost:5241`. See [docs/API.md](docs/API.md).
+See [docs/API.md](docs/API.md).
 
 ## Docs
 

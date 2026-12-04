@@ -3,6 +3,7 @@ using LiveWire.Web;
 using LiveWire.Web.Data;
 using LiveWire.Web.Discord;
 using LiveWire.Web.Endpoints;
+using LiveWire.Web.Hubs;
 using LiveWire.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +18,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
+builder.Services.AddRazorPages();
+builder.Services.AddSignalR();
+builder.Services.AddAntiforgery();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -24,14 +28,28 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "LiveWire.Admin";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        options.LoginPath = "/admin/login";
+        options.AccessDeniedPath = "/admin/login";
         options.Events.OnRedirectToLogin = context =>
         {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            if (IsApiRequest(context.Request))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
         options.Events.OnRedirectToAccessDenied = context =>
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            if (IsApiRequest(context.Request))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+
+            context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
     });
@@ -65,6 +83,8 @@ builder.Services.AddDbContext<LiveWireDbContext>((sp, options) =>
 });
 
 builder.Services.AddScoped<SignalIngestService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<DiscordWebhookStore>();
 builder.Services.AddSingleton<DiscordJobQueue>();
 builder.Services.AddHttpClient<IDiscordWebhookClient, DiscordWebhookClient>(client =>
@@ -90,6 +110,7 @@ if (!app.Environment.IsDevelopment())
     });
 }
 
+app.UseStaticFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -105,12 +126,19 @@ using (var scope = app.Services.CreateScope())
     await ConfigSeeder.EnsureDefaultsAsync(db);
 }
 
-app.MapGet("/", () => Results.Text("LiveWire EMA API"));
+app.MapRazorPages();
+app.MapHub<SignalsHub>("/hubs/signals");
 app.MapSignalEndpoints();
+app.MapDashboardEndpoints();
 app.MapAdminAuthEndpoints();
+app.MapAdminConfigEndpoints();
 app.MapDiscordAdminEndpoints();
 
 app.Run();
+
+static bool IsApiRequest(HttpRequest request) =>
+    request.Path.StartsWithSegments("/api")
+    || string.Equals(request.Headers.Accept.ToString(), "application/json", StringComparison.OrdinalIgnoreCase);
 
 static string NormalizeSqliteConnectionString(string connectionString, string contentRoot)
 {

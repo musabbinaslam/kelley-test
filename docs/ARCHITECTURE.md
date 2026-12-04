@@ -112,3 +112,22 @@ Platform-independent C# (`netstandard2.0`, C# 7.3, **zero NuGet packages**):
 - **Background Channel** — Discord latency/429s must not block indicator POSTs; the API returns 201 and the worker catches up.
 - **Stale / disabled** — stale bars never enqueue; if embed config `enabled=false`, the worker leaves Pending signals alone (still stored for the dashboard).
 - **Secrets** — webhook ciphertext in SQLite; plaintext only in memory when sending. Admin password is a PasswordHasher hash in user-secrets/env.
+
+---
+
+## Phase 4 — Dashboard and admin UI
+
+**What**
+
+- Public Razor dashboard at `/` — initial data from `GET /api/v1/dashboard`, live updates over SignalR hub `/hubs/signals` (`signalReceived`, `statusUpdated`, `dashboardConfigChanged`), 5s polling fallback if the hub drops.
+- Admin Razor pages at `/admin/login` and `/admin` — three separate forms (Website, NinjaTrader, Discord) with antiforgery, colour pickers, cheap website live preview, recent-signals resync buttons.
+- APIs: `GET/PUT /api/v1/admin/config/{name}`, `GET /api/v1/config/ninjatrader` (API key).
+- Ingest broadcasts SignalR events after a new signal is stored.
+- Plain CSS + vanilla JS; DOM updates use `textContent` / `createElement` only (never `innerHTML`).
+
+**Why (speak-from notes)**
+
+- **SignalR + polling fallback** — demo requirement is “appears without refresh”; polling keeps the dashboard honest if WebSockets fail on a locked-down network.
+- **Config change pushes `dashboardConfigChanged`** — admin saves title/colours and every open dashboard updates CSS variables live with no reload and no recompile.
+- **Three separate Save buttons** — matches the brief’s three remote-config surfaces and keeps antiforgery forms simple (no SPA).
+- **NinjaTrader config version** — `ConfigEntry.Version` is what the indicator poller compares; JSON body is validated field-by-field via `NinjaTraderAppearanceConfig`.

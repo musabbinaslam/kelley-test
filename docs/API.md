@@ -96,6 +96,16 @@ POST /api/v1/admin/logout
 | `POST` | `/api/v1/admin/discord/test` | Queue a test embed |
 | `POST` | `/api/v1/admin/discord/signals/{id}/resync` | PATCH the existing Discord message in place |
 
-## Other endpoints
+## Public dashboard
 
-- Phase 4: dashboard, admin config UI, SignalR hub `/hubs/signals`
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/v1/dashboard` | Config, statuses, latest-per-platform, recent history |
+| SignalR | `/hubs/signals` | `signalReceived`, `statusUpdated`, `dashboardConfigChanged` |
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| `GET` | `/api/v1/config/ninjatrader` | `X-Api-Key` | Flat appearance JSON + `version` + `pollSeconds` |
+| `GET/PUT` | `/api/v1/admin/config/{name}` | Cookie admin | `name` = `dashboard` \| `ninjatrader` \| `discord` |
+
+UI pages: `/` (dashboard), `/admin/login`, `/admin`.
