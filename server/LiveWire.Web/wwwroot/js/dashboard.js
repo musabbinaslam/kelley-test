@@ -30,10 +30,6 @@
     showEma = config.showEma !== false;
     showHistory = config.showHistory !== false;
     historyPanel.style.display = showHistory ? "" : "none";
-    // Re-render status so EMA visibility updates without reload.
-    if (window.__lastDashboard) {
-      renderDashboard(window.__lastDashboard);
-    }
   }
 
   function directionPill(direction) {
@@ -186,7 +182,17 @@
     connection.on("signalReceived", prependSignal);
     connection.on("statusUpdated", upsertStatus);
     connection.on("dashboardConfigChanged", function (msg) {
-      if (msg && msg.config) applyConfig(msg.config);
+      if (!msg || !msg.config) return;
+      applyConfig(msg.config);
+      // Re-render status/history visibility without calling renderDashboard→applyConfig (that looped).
+      if (window.__lastDashboard) {
+        window.__lastDashboard.config = msg.config;
+        renderStatuses(window.__lastDashboard.statuses);
+        renderLatest(window.__lastDashboard.latestByPlatform);
+        if (showHistory) {
+          renderHistory(window.__lastDashboard.recent);
+        }
+      }
     });
 
     connection.onreconnecting(function () {

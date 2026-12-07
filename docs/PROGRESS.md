@@ -4,6 +4,31 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-07 (Phase 5 Windows VERIFY)
+
+**Completed today**
+
+- NinjaTrader 8 installed on spare Windows laptop; .NET 10.0.404 SDK; `dotnet test` 65/65 green.
+- Fixed OneDrive Documents path for Custom Indicators; indicator compiles and plots EMA 20/50 + arrows.
+- Playback (MNQ DEC26 1m): live Realtime crosses POST to API; dashboard shows MNQ rows; re-play correctly dedupes.
+- Admin → NinjaTrader colours apply on chart (purple/yellow observed) via ConfigPoller.
+- Note: Playback bar times often mark `stale=True` vs wall clock (Discord skipped; rows still stored). PS 5.1 needed `-SkipHttpErrorCheck` removed from `send-test-signal.ps1`.
+
+**In progress**
+
+- Phases 6–8 still unverified (Quantower, Sierra, WiX MSI with real binaries).
+- Discord webhook not configured yet on this machine (needed for demo scenes 3 & 6).
+
+**Blockers**
+
+- Quantower / Sierra Chart / VS C++ not confirmed installed on the laptop yet.
+
+**Next**
+
+- Configure Discord test webhook in admin, or start Phase 6 Quantower if installed.
+
+---
+
 ## 2026-12-05 (Phase 9)
 
 **Completed today**

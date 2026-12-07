@@ -1,4 +1,5 @@
 # POST a sample crossover signal to the local LiveWire API (Phase 2).
+# Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 $ErrorActionPreference = "Stop"
 
 $BaseUrl = if ($env:LIVEWIRE_BASE_URL) { $env:LIVEWIRE_BASE_URL } else { "http://localhost:5241" }
@@ -22,13 +23,33 @@ $body = @{
 } | ConvertTo-Json
 
 Write-Host "POST $BaseUrl/api/v1/signals"
-$response = Invoke-WebRequest `
-    -Uri "$BaseUrl/api/v1/signals" `
-    -Method POST `
-    -Headers @{ "X-Api-Key" = $ApiKey } `
-    -ContentType "application/json" `
-    -Body $body `
-    -SkipHttpErrorCheck
 
-Write-Host "HTTP $([int]$response.StatusCode)"
-Write-Host $response.Content
+try {
+    # -UseBasicParsing: required on Windows PowerShell 5.1 (no IE engine).
+    # Do not use -SkipHttpErrorCheck (PowerShell 7+ only).
+    $response = Invoke-WebRequest `
+        -Uri "$BaseUrl/api/v1/signals" `
+        -Method POST `
+        -Headers @{ "X-Api-Key" = $ApiKey } `
+        -ContentType "application/json" `
+        -Body $body `
+        -UseBasicParsing
+
+    Write-Host "HTTP $([int]$response.StatusCode)"
+    Write-Host $response.Content
+}
+catch {
+    $webResponse = $_.Exception.Response
+    if ($null -eq $webResponse) {
+        throw
+    }
+
+    $statusCode = [int]$webResponse.StatusCode
+    $stream = $webResponse.GetResponseStream()
+    $reader = New-Object System.IO.StreamReader($stream)
+    $content = $reader.ReadToEnd()
+    $reader.Close()
+
+    Write-Host "HTTP $statusCode"
+    Write-Host $content
+}
