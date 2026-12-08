@@ -64,22 +64,23 @@
       </Directory>
     </Directory>
 
-    <Feature Id="FeatCommon" Title="LiveWire files" Description="INSTALL.txt under %LocalAppData%\LiveWire\EMACross" Level="1" Absent="disallow">
+    <!-- WiX 5: Absent -> AllowAbsent; Feature Condition -> Level Value+Condition. -->
+    <Feature Id="FeatCommon" Title="LiveWire files" Description="INSTALL.txt under %LocalAppData%\LiveWire\EMACross" Level="1" AllowAbsent="no">
       <ComponentGroupRef Id="GroupCommon" />
     </Feature>
 
     <Feature Id="FeatNinjaTrader" Title="NinjaTrader (zip for Import)" Description="NinjaScript export zip for Tools &gt; Import. Does not write into NinjaTrader assemblies." Level="0">
-      <Condition Level="1">INSTALLNT = "1"</Condition>
+      <Level Value="1" Condition="INSTALLNT = &quot;1&quot;" />
       <ComponentGroupRef Id="GroupNinjaTrader" />
     </Feature>
 
     <Feature Id="FeatQuantower" Title="Quantower indicator" Description="Indicator build into Quantower Settings\Scripts\Indicators\LiveWireEmaCross" Level="0">
-      <Condition Level="1">INSTALLQT = "1"</Condition>
+      <Level Value="1" Condition="INSTALLQT = &quot;1&quot;" />
       <ComponentGroupRef Id="GroupQuantower" />
     </Feature>
 
     <Feature Id="FeatSierra" Title="Sierra Chart study" Description="LiveWireEmaCross_64.dll into Sierra Chart Data" Level="0">
-      <Condition Level="1">INSTALLSC = "1"</Condition>
+      <Level Value="1" Condition="INSTALLSC = &quot;1&quot;" />
       <ComponentGroupRef Id="GroupSierra" />
     </Feature>
 

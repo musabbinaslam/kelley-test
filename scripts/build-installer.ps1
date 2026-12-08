@@ -62,7 +62,7 @@ $QtDir = Join-Path $Payload "quantower"
 New-Item -ItemType Directory -Force -Path $QtDir | Out-Null
 $QtReadme = Join-Path $QtDir "README.txt"
 if (-not (Test-Path $QtReadme)) {
-    Set-Content -Path $QtReadme -Value "LiveWire Quantower payload — replace DLL after VS build." -Encoding UTF8
+    Set-Content -Path $QtReadme -Value "LiveWire Quantower payload - replace DLL after VS build." -Encoding UTF8
 }
 $QtDllOut = Join-Path $QtDir "LiveWireEmaCross.dll"
 if ($QuantowerDll -and (Test-Path $QuantowerDll)) {
@@ -72,7 +72,7 @@ if ($QuantowerDll -and (Test-Path $QuantowerDll)) {
 elseif (-not (Test-Path $QtDllOut)) {
     # Placeholder so the MSI can build before the Windows Quantower compile exists.
     [System.IO.File]::WriteAllBytes($QtDllOut, [byte[]](0x4D, 0x5A)) # "MZ" stub
-    Write-Host "WARNING: placeholder Quantower DLL staged — replace before demo."
+    Write-Host "WARNING: placeholder Quantower DLL staged - replace before demo."
 }
 
 # --- Sierra ---
@@ -90,7 +90,7 @@ elseif (Test-Path $DefaultSc) {
 }
 elseif (-not (Test-Path $ScDllOut)) {
     [System.IO.File]::WriteAllBytes($ScDllOut, [byte[]](0x4D, 0x5A))
-    Write-Host "WARNING: placeholder Sierra DLL staged — run indicators\SierraChart\build.ps1 first."
+    Write-Host 'WARNING: placeholder Sierra DLL staged - run indicators\SierraChart\build.ps1 first.'
 }
 
 # --- build MSI ---

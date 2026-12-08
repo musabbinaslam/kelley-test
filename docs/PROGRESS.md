@@ -4,6 +4,29 @@ Daily entries for Discord updates. Newest first.
 
 ---
 
+## 2026-12-08 (Phase 6 Quantower VERIFY)
+
+**Completed today**
+
+- Quantower Algo project builds to `C:\Quantower\Settings\Scripts\Indicators\LiveWireEmaCross\LiveWireEmaCross.dll` (`dotnet build -c Release`, net10.0-windows, BusinessLayer v1.147.14).
+- Chart: ETH/BTC 1m — EMA plots + markers; live cross POSTed to API.
+- Dashboard shows **Quantower · ETH/BTC** status + bearish crossover @ 2026-12-08T11:52:00Z alongside NinjaTrader.
+- Discord send/resync already verified earlier; NT Phase 5 previously verified.
+
+**In progress**
+
+- Sierra Chart (Phase 7) + WiX MSI with real binaries (Phase 8) + demo recording.
+
+**Blockers**
+
+- Sierra Chart / VS C++ build not started on this laptop yet.
+
+**Next**
+
+- Install/build Sierra ACSIL study, or export NT zip and assemble MSI once Sierra+QT DLLs exist.
+
+---
+
 ## 2026-12-07 (Phase 5 Windows VERIFY)
 
 **Completed today**

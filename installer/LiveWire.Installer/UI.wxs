@@ -42,8 +42,9 @@
 
         <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Disabled="yes" Text="Back" />
         <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Install">
-          <Publish Event="EndDialog" Value="Exit" Order="1">NOT INSTALLNT AND NOT INSTALLQT AND NOT INSTALLSC</Publish>
-          <Publish Event="EndDialog" Value="Return" Order="2">INSTALLNT OR INSTALLQT OR INSTALLSC</Publish>
+          <!-- WiX 5: Publish condition is an attribute, not element inner text. -->
+          <Publish Event="EndDialog" Value="Exit" Order="1" Condition="NOT INSTALLNT AND NOT INSTALLQT AND NOT INSTALLSC" />
+          <Publish Event="EndDialog" Value="Return" Order="2" Condition="INSTALLNT OR INSTALLQT OR INSTALLSC" />
         </Control>
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
           <Publish Event="SpawnDialog" Value="CancelDlg" />
