@@ -97,9 +97,11 @@
         </Control>
       </Dialog>
 
+      <!-- WiX 5 custom UI: do not After="InstallValidate" unless that action is scheduled
+           (WIX0094). Sequence dialogs relative to each other and ExecuteAction instead. -->
       <InstallUISequence>
-        <Show Dialog="PlatformsDlg" Before="ExecuteAction" />
-        <Show Dialog="ProgressDlg" After="InstallValidate" />
+        <Show Dialog="PlatformsDlg" Before="ProgressDlg" />
+        <Show Dialog="ProgressDlg" Before="ExecuteAction" />
         <Show Dialog="FinishedDlg" OnExit="success" />
       </InstallUISequence>
     </UI>
