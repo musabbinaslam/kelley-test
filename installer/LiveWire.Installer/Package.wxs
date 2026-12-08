@@ -47,8 +47,9 @@
       <Directory Id="INSTALLFOLDER" Name="LiveWire\EMACross" />
     </StandardDirectory>
 
-    <!-- Property-named directories: MSI resolves SIERRADIR / QTDIR to the property values. -->
-    <Directory Id="TARGETDIR" Name="SourceDir">
+    <!-- WiX 5: TARGETDIR is a virtual StandardDirectory — do not redefine Directory TARGETDIR (WIX7009). -->
+    <StandardDirectory Id="TARGETDIR">
+      <!-- Property-named directories: MSI resolves SIERRADIR / QTDIR to the property values. -->
       <Directory Id="SIERRADIR">
         <Directory Id="SIERRADATA" Name="Data" />
       </Directory>
@@ -62,7 +63,7 @@
           </Directory>
         </Directory>
       </Directory>
-    </Directory>
+    </StandardDirectory>
 
     <!-- WiX 5: Absent -> AllowAbsent; Feature Condition -> Level Value+Condition. -->
     <Feature Id="FeatCommon" Title="LiveWire files" Description="INSTALL.txt under %LocalAppData%\LiveWire\EMACross" Level="1" AllowAbsent="no">
