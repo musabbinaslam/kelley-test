@@ -34,12 +34,13 @@ namespace LiveWireEmaCross
 		[InputParameter("Send signals", 30)]
 		public bool SendSignals = true;
 
+		public override string ShortName => "LW EMA Cross";
+
 		public LiveWireEmaCross()
 			: base()
 		{
 			Name = "LiveWireEmaCross";
 			Description = "LiveWire EMA 20/50 crossover with HTTP signal (no remote appearance)";
-			ShortName = "LW EMA Cross";
 
 			AddLineSeries("EMA20", Color.DodgerBlue, 1, LineStyle.Solid);
 			AddLineSeries("EMA50", Color.Orange, 1, LineStyle.Solid);

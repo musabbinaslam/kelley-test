@@ -24,7 +24,11 @@ indicators/Quantower/LiveWireEmaCross/
    ```
 4. Keep the template’s `TradingPlatform.BusinessLayer` `HintPath` and `OutputPath` from **your** install (do not invent version folders).
 5. Replace the template’s indicator stub `.cs` with this repo’s `LiveWireEmaCross.cs` (or point the project at it).
-6. Build (Debug/Release). Quantower should pick up the DLL from `Settings\Scripts\Indicators\LiveWireEmaCross` if `OutputPath` matches your install.
+6. Build (Debug/Release). Prefer **`dotnet build`** if Visual Studio is older than 18.0 (VS 2022 cannot target `net10.0`; Quantower v1.147.14’s BusinessLayer needs .NET 10). Example:
+   ```powershell
+   dotnet build .\LiveWireEmaCross.csproj -c Release
+   ```
+   Quantower should pick up the DLL from `Settings\Scripts\Indicators\LiveWireEmaCross` if `OutputPath` matches your install.
 
 Default install root to confirm: `C:\Quantower` (tell the agent if different).
 
@@ -54,7 +58,7 @@ Expect:
 | `Time(offset)` Kind → UTC | Docs often UTC; Unspecified→UTC | |
 | `HistoryAggregationTime.Period` | Timeframe wire string | |
 | `HistoryAggregationTick` tick count property | Falls back to `1t` until confirmed | |
-| Generated `.csproj` TFM / HintPath / OutputPath | From your VS template | **Paste/path to agent** |
+| Generated `.csproj` TFM / HintPath / OutputPath | Match BusinessLayer (v1.147.14 → `net10.0-windows`) | **Paste/path to agent** |
 | Install root | `C:\Quantower` override? | **Tell agent** |
 
 ## Bar timestamp note
